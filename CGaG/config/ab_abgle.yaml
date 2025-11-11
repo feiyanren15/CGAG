@@ -1,0 +1,37 @@
+---
+data:
+    image_path: ../../dataset/MPIIFaceGaze/Image
+    label_path: ../../dataset/MPIIFaceGaze/Label
+    header: True
+    name: mpii
+    isFolder: True
+    sample_num: NULL
+
+ab: 
+    ab_enable: True
+    ab_s:
+        image_path: ../../dataset/MPIIFaceGaze/Image
+        label_path: ../../dataset/MPIIFaceGaze/Label_ab/data_s.label
+        header: False
+        name: mpii
+        isFolder: False
+    ab_t:
+        image_path: ../../dataset/MPIIFaceGaze/Image
+        label_path: ../../dataset/MPIIFaceGaze/Label_ab/data_t.label
+        header: False
+        name: mpii
+        isFolder: False
+
+pretrain:
+    enable: False
+    path: 
+
+save:
+    metapath: ./checkpoint
+    folder: mpii2mpii
+    model_name: mpii2mpii
+    step: 10
+
+writer:
+    enable: True
+    path: ./tensorboard/mpii2mpii_ab

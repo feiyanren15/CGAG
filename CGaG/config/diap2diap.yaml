@@ -1,0 +1,54 @@
+---
+train:
+    params:
+        batch_size: 32
+        epoch: 50
+        lr: 0.0008
+        device: [2, 3]
+        use_apxe: False
+        latent_dim: 256
+        temper: 0.07
+        coeff_contrast_all: 0.2
+        coeff_contrast_app: 0.1
+        coeff_embedding_consistency: 1
+        coeff_orth: 1
+        coeff_gaze: 5
+        coeff_rec: 10
+        coeff_per: 1
+        coeff_generate: 0.1
+        coeff_discriminate: 0.1
+        pool_size: 1280
+        gan_mode: lsgan
+    data:
+        image_path: ../../dataset/EyeDiap/Image
+        label_path: '../../dataset/EyeDiap/Label/'
+        header: True
+        name: diap
+        isFolder: True
+    ab: False
+
+    pretrain:
+        enable: False
+        path: 
+    save:
+        metapath: ./checkpoint
+        folder: diap2diap_v2
+        model_name: diap2diap
+        step: 10
+
+    use_tensorboard: True
+    tensorboard_path: ./tensorboard/diap2diap_v2
+
+test:
+    data:
+        image_path: ../../dataset/EyeDiap/Image
+        label_path: ../../dataset/EyeDiap/Label
+        name: diap
+        header: True
+        isFolder: True
+    load:
+        begin_step: 10
+        end_step: 100
+        steps: 10
+
+    savename: evaluation

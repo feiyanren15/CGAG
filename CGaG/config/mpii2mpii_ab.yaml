@@ -1,0 +1,63 @@
+---
+train:
+    params:
+        batch_size: 30
+        epoch: 50
+        lr: 0.0008
+        device: [2, 3]
+        use_apxe: False
+        latent_dim: 256
+        temper: 0.07
+        coeff_contrast_all: 0.2
+        coeff_contrast_app: 0.1
+        coeff_embedding_consistency: 1
+        coeff_orth: 1
+        coeff_gaze: 5
+        coeff_rec: 10
+        coeff_per: 1
+        coeff_generate: 0.1
+        coeff_discriminate: 0.1
+        pool_size: 1280
+        gan_mode: lsgan
+    data:
+        image_path: ../../dataset/MPIIFaceGaze/Image
+        label_path: ../../dataset/MPIIFaceGaze/Label
+        header: True
+        name: mpii
+        isFolder: True
+    ab_s:
+        image_path: ../../dataset/MPIIFaceGaze/Image
+        label_path: ../../dataset/MPIIFaceGaze/Label_ab/data_s.label
+        header: False
+        name: mpii
+        isFolder: False
+    ab_t:
+        image_path: ../../dataset/MPIIFaceGaze/Image
+        label_path: ../../dataset/MPIIFaceGaze/Label_ab/data_t.label
+        header: False
+        name: mpii
+        isFolder: False
+    pretrain:
+        enable: False
+        path: 
+    save:
+        metapath: ./checkpoint
+        folder: mpii2mpii_ab_all
+        model_name: mpii2mpii
+        step: 10
+    use_tensorboard: True
+    tensorboard_path: ./tensorboard/mpii2mpii_ab_all
+
+test:
+    data:
+        image_path: ../../dataset/MPIIFaceGaze/Image
+        label_path: ../../dataset/MPIIFaceGaze/Label
+        name: mpii
+        header: True
+        isFolder: True
+    load:
+        begin_step: 50
+        end_step: 100
+        steps: 10
+    savename: evaluation
+

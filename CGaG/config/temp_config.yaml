@@ -1,0 +1,65 @@
+train:
+    params:
+        batch_size: 4
+        epoch: 5
+        lr: 0.0008
+        device: [0]
+        use_apxe: False
+        latent_dim: 256
+        temper: 0.07
+        coeff_contrast_all: 0.2
+        coeff_contrast_app: 0.1
+        coeff_embedding_consistency: 1
+        coeff_orth: 1
+        coeff_gaze: 5
+        coeff_rec: 10
+        coeff_per: 1
+        coeff_generate: 0.1
+        coeff_discriminate: 0.1
+        pool_size: 1280
+        gan_mode: lsgan
+    ab: False
+    data:
+        image_path: ../dataset/demo/images
+        label_path: ../dataset/demo/labels.txt
+        header: false
+        name: mpii
+        isFolder: False
+    pretrain:
+        enable: False
+        path:
+    save:
+        metapath: ./checkpoint
+        folder: custom_model_run
+        model_name: custom_model
+        step: 1
+    use_tensorboard: True
+    tensorboard_path: ./tensorboard/custom_model
+
+test:
+    data:
+        image_path: ../dataset/demo/images
+        label_path: ../dataset/demo/labels.txt
+        name: mpii
+        header: false
+        isFolder: False
+    data_s:
+        image_path: ../dataset/demo/images
+        label_path: ../dataset/demo/labels.txt
+        name: mpii
+        header: false
+        isFolder: False
+        big_train: False
+    data_t:
+        image_path: ../dataset/demo/images
+        label_path: ../dataset/demo/labels.txt
+        name: mpii
+        header: false
+        isFolder: False
+        big_train: False
+    load:
+        begin_step: 1
+        end_step: 5
+        steps: 1
+    savename: evaluation
+    visname: visualization

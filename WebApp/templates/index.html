@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CGaG - Cross-Domain Gaze Estimation Research Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f9fa; }
+        .navbar-brand { font-weight: 600; font-size: 1.5rem; }
+        .card { border: none; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 1.5rem; }
+        .card-header { background: linear-gradient(135deg, #2c3e50, #3498db); color: white; border-radius: 10px 10px 0 0 !important; border: none; padding: 1rem 1.5rem; }
+        .card-header h5 { margin: 0; font-weight: 500; }
+        .btn { border-radius: 6px; font-weight: 500; padding: 0.5rem 1rem; transition: all 0.3s ease; }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        .process-item { background: white; border-radius: 8px; padding: 1rem; margin-bottom: 0.5rem; border-left: 4px solid #17a2b8; transition: all 0.3s ease; }
+        .process-item.running { border-left-color: #f39c12; }
+        .process-item.completed { border-left-color: #27ae60; }
+        .process-item.failed { border-left-color: #e74c3c; }
+        .system-info-card { text-align: center; padding: 1rem; background: white; border-radius: 8px; transition: all 0.3s ease; }
+        .system-info-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .loading { display: inline-block; width: 20px; height: 20px; border: 3px solid #f3f3f3; border-top: 3px solid #3498db; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-eye me-2"></i>CGaG Research Platform
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text">
+                    <i class="fas fa-microchip me-1"></i>
+                    <span id="gpu-status">Checking GPU...</span>
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <!-- System Status -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-server me-2"></i>System Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row" id="system-info">
+                            <div class="col-md-3">
+                                <div class="system-info-card">
+                                    <i class="fas fa-microchip fa-2x text-primary mb-2"></i>
+                                    <h6>GPU Status</h6>
+                                    <span id="gpu-info" class="badge bg-secondary">Loading...</span>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="system-info-card">
+                                    <i class="fas fa-memory fa-2x text-info mb-2"></i>
+                                    <h6>Memory</h6>
+                                    <span id="memory-info" class="badge bg-secondary">Loading...</span>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="system-info-card">
+                                    <i class="fas fa-cogs fa-2x text-success mb-2"></i>
+                                    <h6>CPU Cores</h6>
+                                    <span id="cpu-info" class="badge bg-secondary">Loading...</span>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="system-info-card">
+                                    <i class="fas fa-code fa-2x text-warning mb-2"></i>
+                                    <h6>PyTorch</h6>
+                                    <span id="pytorch-info" class="badge bg-secondary">Loading...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuration Selection -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-cog me-2"></i>Configuration Management</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="config-select" class="form-label">Select Configuration:</label>
+                                <select class="form-select" id="config-select">
+                                    <option value="">Loading configurations...</option>
+                                </select>
+                                <div class="form-text" id="config-description"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Quick Actions:</label>
+                                <div class="d-grid gap-2 d-md-block">
+                                    <button class="btn btn-success" id="btn-train" disabled>
+                                        <i class="fas fa-play me-1"></i>Start Training
+                                    </button>
+                                    <button class="btn btn-info" id="btn-test" disabled>
+                                        <i class="fas fa-vial me-1"></i>Run Test
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Process Monitoring -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-tasks me-2"></i>Process Monitor</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="process-list">
+                            <div class="text-center text-muted">
+                                <i class="fas fa-info-circle me-2"></i>No active processes
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-folder-open me-2"></i>Training Results</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="results-list">
+                            <div class="text-center text-muted">
+                                <i class="fas fa-spinner fa-spin me-2"></i>Loading results...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        class CGaGApp {
+            constructor() {
+                this.activeProcesses = new Map();
+                this.configs = [];
+                this.results = [];
+                this.systemInfo = null;
+                
+                this.init();
+            }
+            
+            async init() {
+                await this.loadSystemInfo();
+                await this.loadConfigurations();
+                await this.loadResults();
+                this.setupEventListeners();
+                this.startPolling();
+            }
+            
+            async loadSystemInfo() {
+                try {
+                    const response = await fetch('/api/system/info');
+                    this.systemInfo = await response.json();
+                    this.updateSystemInfo();
+                } catch (error) {
+                    console.error('Failed to load system info:', error);
+                }
+            }
+            
+            updateSystemInfo() {
+                if (!this.systemInfo) return;
+                
+                // Update GPU status
+                const gpuStatus = document.getElementById('gpu-status');
+                const gpuInfo = document.getElementById('gpu-info');
+                
+                if (this.systemInfo.cuda_available) {
+                    gpuStatus.innerHTML = '<i class="fas fa-check-circle text-success me-1"></i>GPU Available';
+                    gpuInfo.textContent = `${this.systemInfo.gpu_name} (${this.systemInfo.gpu_count} GPU${this.systemInfo.gpu_count > 1 ? 's' : ''})`;
+                    gpuInfo.className = 'badge bg-success';
+                } else {
+                    gpuStatus.innerHTML = '<i class="fas fa-times-circle text-danger me-1"></i>GPU Not Available';
+                    gpuInfo.textContent = 'CPU Only';
+                    gpuInfo.className = 'badge bg-warning';
+                }
+                
+                // Update memory info
+                const memoryInfo = document.getElementById('memory-info');
+                const memoryGB = Math.round(this.systemInfo.memory_available / (1024**3));
+                memoryInfo.textContent = `${memoryGB} GB Available`;
+                memoryInfo.className = 'badge bg-info';
+                
+                // Update CPU info
+                const cpuInfo = document.getElementById('cpu-info');
+                cpuInfo.textContent = `${this.systemInfo.cpu_count} Cores`;
+                cpuInfo.className = 'badge bg-success';
+                
+                // Update PyTorch info
+                const pytorchInfo = document.getElementById('pytorch-info');
+                pytorchInfo.textContent = `v${this.systemInfo.pytorch_version}`;
+                pytorchInfo.className = 'badge bg-warning';
+            }
+            
+            async loadConfigurations() {
+                try {
+                    const response = await fetch('/api/configs');
+                    this.configs = await response.json();
+                    this.updateConfigSelect();
+                } catch (error) {
+                    console.error('Failed to load configurations:', error);
+                }
+            }
+            
+            updateConfigSelect() {
+                const select = document.getElementById('config-select');
+                const description = document.getElementById('config-description');
+                
+                select.innerHTML = '<option value="">Select a configuration...</option>';
+                
+                this.configs.forEach(config => {
+                    const option = document.createElement('option');
+                    option.value = config.name;
+                    option.textContent = config.name;
+                    select.appendChild(option);
+                });
+                
+                select.addEventListener('change', (e) => {
+                    const selectedConfig = this.configs.find(c => c.name === e.target.value);
+                    if (selectedConfig) {
+                        description.textContent = selectedConfig.description;
+                        this.enableButtons();
+                    } else {
+                        description.textContent = '';
+                        this.disableButtons();
+                    }
+                });
+            }
+            
+            async loadResults() {
+                try {
+                    const response = await fetch('/api/results');
+                    this.results = await response.json();
+                    this.updateResultsList();
+                } catch (error) {
+                    console.error('Failed to load results:', error);
+                }
+            }
+            
+            updateResultsList() {
+                const container = document.getElementById('results-list');
+                
+                if (this.results.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center text-muted">
+                            <i class="fas fa-folder-open me-2"></i>No training results found
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = this.results.map(result => `
+                    <div class="result-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">${result.name}</h6>
+                                <small class="text-muted">${new Date(result.created).toLocaleString()}</small>
+                            </div>
+                            <div>
+                                <span class="badge bg-primary">${result.checkpoints.length} checkpoints</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            setupEventListeners() {
+                // Training button
+                document.getElementById('btn-train').addEventListener('click', () => {
+                    this.startTraining();
+                });
+            }
+            
+            enableButtons() {
+                document.getElementById('btn-train').disabled = false;
+            }
+            
+            disableButtons() {
+                document.getElementById('btn-train').disabled = true;
+            }
+            
+            async startTraining() {
+                const configName = document.getElementById('config-select').value;
+                if (!configName) return;
+                
+                try {
+                    const response = await fetch('/api/train', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ config: configName })
+                    });
+                    
+                    const result = await response.json();
+                    if (result.process_id) {
+                        this.addProcess('training', result.process_id, configName);
+                        this.showNotification('Training started successfully!', 'success');
+                    } else {
+                        this.showNotification('Failed to start training: ' + result.error, 'error');
+                    }
+                } catch (error) {
+                    this.showNotification('Error starting training: ' + error.message, 'error');
+                }
+            }
+            
+            addProcess(type, processId, configName) {
+                const process = {
+                    id: processId,
+                    type: type,
+                    config: configName,
+                    status: 'running',
+                    startTime: new Date()
+                };
+                
+                this.activeProcesses.set(processId, process);
+                this.updateProcessList();
+            }
+            
+            async updateProcessList() {
+                const container = document.getElementById('process-list');
+                
+                if (this.activeProcesses.size === 0) {
+                    container.innerHTML = `
+                        <div class="text-center text-muted">
+                            <i class="fas fa-info-circle me-2"></i>No active processes
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Update process statuses
+                for (const [processId, process] of this.activeProcesses) {
+                    if (process.status === 'running') {
+                        try {
+                            const response = await fetch(`/api/status/${processId}`);
+                            const status = await response.json();
+                            process.status = status.status;
+                            process.output = status.output;
+                            process.error = status.error;
+                        } catch (error) {
+                            console.error('Failed to update process status:', error);
+                        }
+                    }
+                }
+                
+                // Update UI
+                container.innerHTML = Array.from(this.activeProcesses.values()).map(process => `
+                    <div class="process-item ${process.status}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">
+                                    <i class="fas fa-play-circle me-2"></i>
+                                    ${process.type.charAt(0).toUpperCase() + process.type.slice(1)} - ${process.config}
+                                </h6>
+                                <small class="text-muted">
+                                    Started: ${process.startTime.toLocaleTimeString()}
+                                </small>
+                            </div>
+                            <div>
+                                <span class="badge bg-${process.status === 'running' ? 'warning' : process.status === 'completed' ? 'success' : 'danger'}">
+                                    ${process.status}
+                                </span>
+                                ${process.status === 'running' ? '<div class="loading ms-2"></div>' : ''}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            startPolling() {
+                // Update process list every 2 seconds
+                setInterval(() => {
+                    this.updateProcessList();
+                }, 2000);
+                
+                // Reload results every 30 seconds
+                setInterval(() => {
+                    this.loadResults();
+                }, 30000);
+            }
+            
+            showNotification(message, type = 'info') {
+                // Create notification element
+                const notification = document.createElement('div');
+                notification.className = `alert alert-${type === 'error' ? 'danger' : type} alert-dismissible fade show position-fixed`;
+                notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+                notification.innerHTML = `
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                // Auto-remove after 5 seconds
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 5000);
+            }
+        }
+        
+        // Initialize application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new CGaGApp();
+        });
+    </script>
+</body>
+</html>

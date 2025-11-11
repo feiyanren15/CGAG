@@ -1,0 +1,59 @@
+---
+train:
+    params:
+        batch_size: 32
+        epoch: 20
+        lr: 0.0008
+        device: [2, 3]
+        use_apxe: False
+        latent_dim: 256
+        temper: 0.07
+        coeff_contrast_all: 0.2
+        coeff_contrast_app: 0.1
+        coeff_embedding_consistency: 1
+        coeff_orth: 1
+        coeff_gaze: 5
+        coeff_rec: 10
+        coeff_per: 1
+        coeff_generate: 0.1
+        coeff_discriminate: 0.1
+        pool_size: 1280
+        gan_mode: lsgan
+    ab: False
+    data:
+        image_path: ../../dataset/xgaze_224/Image/train
+        label_path: ../../dataset/xgaze_224/Label/train.label
+        # [
+        #     ../../dataset/xgaze_224/Label_cam/1.label,
+        #     ../../dataset/xgaze_224/Label_cam/2.label
+        # ]
+        
+        header: True
+        name: eth
+        isFolder: False
+    pretrain:
+        enable: False
+        path: ./checkpoint/eth2eth0/checkpoint/ckpt_1_eth2eth.pth
+    save:
+        metapath: ./checkpoint
+        folder: eth2eth_v2_per
+        model_name: eth2eth
+        step: 1
+    use_tensorboard: True
+    tensorboard_path: ./tensorboard/eth2eth_v2_per
+
+test:
+    data:
+        # image_path: ../../dataset/MPIIFaceGaze/Image
+        # label_path: ../../dataset/MPIIFaceGaze/Label
+        # name: mpii
+        image_path: ../../dataset/EyeDiap/Image
+        label_path: ../../dataset/EyeDiap/Label
+        name: diap
+        header: True
+        isFolder: True
+    load:
+        begin_step: 1
+        end_step: 10
+        steps: 1
+    savename: evaluation

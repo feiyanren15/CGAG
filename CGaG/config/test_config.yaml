@@ -1,0 +1,66 @@
+---
+train:
+    params:
+        batch_size: 2
+        epoch: 1
+        lr: 0.0008
+        device: [0]  # 使用GPU
+        use_apxe: False
+        latent_dim: 256
+        temper: 0.07
+        coeff_contrast_all: 0.2
+        coeff_contrast_app: 0.1
+        coeff_embedding_consistency: 1
+        coeff_orth: 1
+        coeff_gaze: 5
+        coeff_rec: 10
+        coeff_per: 1
+        coeff_generate: 0.1
+        coeff_discriminate: 0.1
+        pool_size: 1280
+        gan_mode: lsgan
+    ab: False
+    data:
+        image_path: ./test_data/images
+        label_path: ./test_data/labels
+        header: False
+        name: mpii
+        isFolder: False
+    pretrain:
+        enable: False
+        path: 
+    save:
+        metapath: ./checkpoint
+        folder: test_run
+        model_name: test
+        step: 1
+    use_tensorboard: False
+    tensorboard_path: ./tensorboard/test
+
+test:
+    data:
+        image_path: ./test_data/images
+        label_path: ./test_data/labels
+        name: mpii
+        header: False
+        isFolder: False
+    data_s:
+        image_path: ./test_data/images
+        label_path: ./test_data/labels
+        name: mpii
+        header: False
+        isFolder: False
+        big_train: False
+    data_t:
+        image_path: ./test_data/images
+        label_path: ./test_data/labels
+        name: mpii
+        header: False
+        isFolder: False
+        big_train: False
+    load:
+        begin_step: 1
+        end_step: 1
+        steps: 1
+    savename: evaluation
+    visname: visualization

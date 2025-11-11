@@ -1,0 +1,53 @@
+---
+train:
+    params:
+        batch_size: 32
+        epoch: 20
+        lr: 0.0008
+        device: [2, 3]
+        use_apxe: False
+        latent_dim: 256
+        temper: 0.07
+        coeff_contrast_all: 0.2
+        coeff_contrast_app: 0.1
+        coeff_embedding_consistency: 1
+        coeff_orth: 1
+        coeff_gaze: 5
+        coeff_rec: 10
+        coeff_per: 1
+        coeff_generate: 0.1
+        coeff_discriminate: 0.1
+        pool_size: 1280
+        gan_mode: lsgan
+    data:
+        image_path: ../../dataset/gaze360/Image
+        label_path: ../../dataset/gaze360/Label/train.label
+        header: True
+        name: gaze360
+        isFolder: False
+    pretrain:
+        enable: False
+        path: 
+    save:
+        metapath: ./checkpoint
+        folder: gaze360togaze360_v2
+        model_name: gaze360togaze360
+        step: 10
+    use_tensorboard: True
+    tensorboard_path: ./tensorboard/gaze360togaze360_v2
+
+    ab: False
+
+test:
+    data:
+        image_path: ../../dataset/MPIIFaceGaze/Image
+        label_path: ../../dataset/MPIIFaceGaze/Label
+        name: mpii
+        header: True
+        isFolder: True
+    load:
+        begin_step: 
+        end_step: 
+        steps: 
+    savename: evaluation
+

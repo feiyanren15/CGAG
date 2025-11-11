@@ -1,0 +1,24 @@
+---
+ab:
+  ab_s:
+    image_path: ../../dataset/MPIIFaceGaze/Image
+    label_path: ../../dataset/MPIIFaceGaze/Label
+    header: True
+    name: mpii
+    isFolder: True
+
+
+  ab_t:
+    image_path: ../../dataset/xgaze_224/Image/train
+    label_path: ['../../dataset/xgaze_224/Label_cam/1.label', '../../dataset/xgaze_224/Label_cam/2.label']
+    header: False
+    name: eth
+    isFolder: False
+
+  ab_t_ano:
+    image_path: ../../dataset/xgaze_224/Image/train
+    label_path: ['../../dataset/xgaze_224/Label_cam/1.label', '../../dataset/xgaze_224/Label_cam/2.label']
+    header: False
+    name: eth
+    isFolder: False
+
